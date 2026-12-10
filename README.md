@@ -16,96 +16,74 @@
   <img src="https://img.shields.io/badge/Status-In%20Development-orange" alt="In Development">
 </p>
 
----
-
 ## Overview
 
-Most AI writing tools generate polished text. However, professional communication requires more than grammatically correct sentences.
+VibePhrase generates professional messages from your intent and available context. It uses writing samples and personal-profile data to preserve a natural, individualized voice rather than producing a generic AI template.
 
-It requires understanding the context, identifying the user's intent, selecting relevant information, and communicating it in a way that sounds natural and personal.
+The workflow is designed to keep facts separate from writing style, so professional claims come only from the user's profile and source material.
 
-**VibePhrase** is an AI-powered communication assistant designed to bridge that gap.
+## Features
 
-It uses personal context and writing preferences to help generate professional messages while preserving the user's individual voice.
-
-The goal is simple: produce communication that sounds like something the user would actually write, not a generic AI-generated template.
-
-## Core Use Cases
-
-| Use Case | Description |
-|---|---|
-| Job Applications | Draft tailored application emails using a job description and relevant professional experience. |
-| Recruiter Communication | Generate contextual replies to recruiter messages across email and professional platforms. |
-| Professional Messaging | Compose clear, natural messages based on user intent and available context. |
-| Personalized Writing | Adapt tone and writing style using examples of the user's actual communication. |
-
-## Design Principles
-
-- **Context before generation** — Understand the situation before drafting a response.
-- **Personal voice** — Use writing samples to guide tone, structure and phrasing.
-- **Factual accuracy** — Never invent skills, experience, achievements, metrics or commitments.
-- **Intent preservation** — Improve expression without changing what the user wants to communicate.
-- **Human-readable output** — Prefer clear, direct language over generic AI phrasing.
-- **Controlled generation** — Validate important claims and request clarification when essential information is missing.
+- Context-aware job application emails
+- Recruiter reply drafting
+- Tone guidance from user-written examples
+- Structured Pydantic outputs
+- LangGraph-based workflow orchestration
+- Evidence-grounded generation with controlled revision
+- Single-prompt baseline script for workflow comparisons
+- A modular LLM integration that is designed for additional providers
 
 ## How It Works
 
-VibePhrase is designed around a structured workflow orchestrated with LangGraph.
+VibePhrase separates context extraction, generation, and validation instead of relying on an unrestricted prompt.
 
 ```mermaid
 flowchart TD
-    A["User Input"] --> B["Load Profile & Writing Samples"]
-    B --> C["Extract Context & Intent"]
-    C --> D{"Information Sufficient?"}
-    D -->|No| E["Request Clarification"]
+    A[User input] --> B[Load profile and writing samples]
+    B --> C[Extract context and intent]
+    C --> D{Is the information sufficient?}
+    D -->|No| E[Request clarification]
     E --> C
-    D -->|Yes| F["Plan Relevant Claims"]
-    F --> G["Generate Draft"]
-    G --> H["Validate Content"]
-    H --> I{"Validation Passed?"}
-    I -->|No| J["Controlled Revision"]
+    D -->|Yes| F[Plan evidence-backed claims]
+    F --> G[Generate a structured draft]
+    G --> H[Validate content]
+    H --> I{Validation passed?}
+    I -->|No| J[Revise with constraints]
     J --> H
-    I -->|Yes| K["Final Response"]
+    I -->|Yes| K[Return final response]
 ```
-
-The workflow separates context extraction, claim planning, generation and validation instead of relying on a single unrestricted prompt.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
-| Language | Python |
-| Workflow Orchestration | LangGraph |
-| LLM Integration | Google Gemini |
-| Structured Outputs | Pydantic |
+| Language | Python 3.12+ |
+| Workflow orchestration | LangGraph |
+| LLM | Google Gemini |
+| Structured output | Pydantic |
 | Configuration | Python Dotenv |
 | Testing | Pytest |
-
-The architecture is intended to remain modular so that additional LLM providers and capabilities can be introduced without tightly coupling them to the communication workflow.
 
 ## Project Structure
 
 ```text
 VibePhrase/
-│
 ├── context_agent/
-│   └──                 # Application and workflow modules
-│
-├── profile/
+│   ├── cli.py             # Command-line interface
+│   ├── graph.py           # LangGraph workflow
+│   ├── nodes.py           # Workflow nodes
+│   ├── llm.py             # Provider integration
+│   ├── profile.py         # Profile loading
+│   ├── prompts.py         # System and user prompts
+│   └── schemas.py         # Structured output models
+├── profile.example/       # Safe profile templates
 │   ├── personal_profile.md
 │   └── writing_samples.md
-│
-├── evals/
-│   └──                 # Evaluation cases and fixtures
-│
+├── evals/                 # Evaluation cases and fixtures
 ├── scripts/
-│   └──                 # Utility scripts
-│
-├── tests/
-│   └──                 # Automated tests
-│
+│   └── baseline.py        # Single-prompt comparison baseline
+├── tests/                 # Automated tests
 ├── .env.example
-├── .gitignore
 ├── pyproject.toml
 ├── requirements.txt
 └── README.md
@@ -116,7 +94,7 @@ VibePhrase/
 ### Prerequisites
 
 - Python 3.12 or later
-- Google Gemini API key
+- A Google Gemini API key
 - Git
 
 ### 1. Clone the repository
@@ -128,18 +106,18 @@ cd VibePhrase
 
 ### 2. Create a virtual environment
 
-**Windows:**
-
-```cmd
-py -3.12 -m venv .venv
-.venv\Scripts\activate.bat
-```
-
 **macOS / Linux:**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+**Windows:**
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
 ```
 
 ### 3. Install dependencies
@@ -148,63 +126,114 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 4. Configure the environment
 
-Create a `.env` file using `.env.example` as a reference.
-
-Add your Gemini API key:
-
-```env
-GEMINI_API_KEY=your_api_key_here
+```bash
+cp .env.example .env
 ```
 
-Never commit your `.env` file or expose API credentials in source code.
+On Windows PowerShell:
 
-### 5. Configure personal context
+```powershell
+Copy-Item .env.example .env
+```
 
-Update the files inside `profile/`:
+Set your API key in `.env`:
 
-- `personal_profile.md` — Professional background, skills and relevant information.
-- `writing_samples.md` — Examples of your actual writing style and communication preferences.
+```env
+GOOGLE_API_KEY=your-key-here
+CONTEXT_AGENT_PROVIDER=gemini
+CONTEXT_AGENT_MODEL=gemini-3.8-flash
+CONTEXT_AGENT_TEMPERATURE=0.7
+```
 
-Use accurate information. Writing samples should guide style, not serve as evidence for professional claims.
+Only the `gemini` provider is implemented currently. Never commit `.env` or expose API credentials in source code.
 
-> **Note:** The application entry point and execution commands will be documented here as the CLI implementation is completed.
+### 5. Create your profile
+
+Copy the example profile directory:
+
+```bash
+cp -R profile.example profile
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item -Recurse profile.example profile
+```
+
+Then edit:
+
+- `profile/personal_profile.md` — Your factual professional background, skills, and other claims the assistant is allowed to use.
+- `profile/writing_samples.md` — Examples that guide tone and phrasing.
+
+The profile directory is git-ignored, so personal information will not be included in commits. Use accurate facts and review all generated claims before sending a message.
+
+## Usage
+
+The CLI accepts source content from a file or standard input.
+
+### Job application email
+
+```bash
+python -m context_agent --mode job --source job.txt
+```
+
+### Recruiter reply
+
+```bash
+python -m context_agent --mode reply --source recruiter.txt --instructions "Decline politely and leave the door open for future roles"
+```
+
+To read source content from standard input:
+
+```bash
+cat recruiter.txt | python -m context_agent --mode reply --source - --instructions "Ask for more details about the role"
+```
+
+Use `--profile-dir` to point to another profile directory:
+
+```bash
+python -m context_agent --mode job --source job.txt --profile-dir profile.example
+```
+
+For the other options:
+
+```bash
+python -m context_agent --help
+```
+
+## Development
+
+Run the test suite:
+
+```bash
+python -m pytest
+```
+
+Run the single-prompt baseline:
+
+```bash
+python scripts/baseline.py --mode job --source job.txt
+```
 
 ## Project Status
 
-VibePhrase is currently under active development.
+VibePhrase is under active development. The current implementation supports CLI-driven job application and recruiter reply generation. Context handling, factual validation, evaluation, and provider configuration remain areas of ongoing work.
 
-The initial focus is building a reliable, context-aware communication workflow with structured generation and deterministic validation.
+Planned improvements include:
 
-Planned development areas include:
-
-- Context extraction and missing-information handling.
-- Claim planning with evidence-backed information.
-- Personalized response generation.
-- Deterministic validation and controlled revision.
-- Evaluation of factual accuracy and writing quality.
-- Human review and approval.
-
-Features will be documented as they are implemented and tested.
-
-## Development Philosophy
-
-VibePhrase is being developed as a focused AI engineering project.
-
-Rather than introducing multiple autonomous agents or unnecessary infrastructure, the initial architecture prioritizes:
-
-1. Explicit workflow orchestration.
-2. Predictable and testable behavior.
-3. Evidence-grounded generation.
-4. Separation of business logic and LLM integration.
-5. Measurable evaluation of output quality.
+- Missing-information follow-up questions
+- Stronger evidence-backed claim validation
+- Better evaluation datasets and quality metrics
+- Additional LLM providers
+- A web or desktop interface
+- Human review and approval workflows
 
 ## Contributing
 
-Contributions, bug reports and suggestions are welcome.
-
-If you would like to contribute:
+Contributions, bug reports, and suggestions are welcome.
 
 1. Fork the repository.
 2. Create a feature branch.
