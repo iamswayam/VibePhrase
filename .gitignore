@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 # Your real profile stays local. Only profile.example/ is committed.
 profile/
+LANGGRAPH_LEARNING.md
+job.txt
+msg.txt
