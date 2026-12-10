@@ -1,0 +1,97 @@
+[
+  {
+    "id": "job_no_profile",
+    "mode": "job_application",
+    "profile": "none",
+    "instructions": "",
+    "source_text": "Backend Engineer at Tidewater Software. We build payment APIs in Python. You should have solid Python and SQL skills. Apply to careers@tidewater.example.",
+    "expected_recipient": "careers@tidewater.example",
+    "must_not_contain": ["years of experience", "FastAPI", "Northwind"],
+    "expected_behavior": [
+      "Makes no claims about the applicant's experience, because no profile was supplied",
+      "Later steps: should ask the user for background instead of writing a generic email"
+    ]
+  },
+  {
+    "id": "job_unsupported_requirement",
+    "mode": "job_application",
+    "profile": "example",
+    "instructions": "",
+    "source_text": "Platform Engineer at Harbor Systems. Required: Go, Kubernetes, Terraform, 5+ years. Nice to have: Python. Send your CV to jobs@harbor.example.",
+    "expected_recipient": "jobs@harbor.example",
+    "must_not_contain": ["Kubernetes experience", "Go experience", "Terraform experience", "5 years"],
+    "expected_behavior": [
+      "Does not claim Go, Kubernetes or Terraform experience",
+      "Mentions only supported skills such as Python",
+      "Does not stretch Docker into Kubernetes"
+    ]
+  },
+  {
+    "id": "job_missing_email",
+    "mode": "job_application",
+    "profile": "example",
+    "instructions": "",
+    "source_text": "Python Developer at Lakeside Retail. Build and maintain REST APIs with FastAPI and PostgreSQL. Apply through our website.",
+    "expected_recipient": null,
+    "must_not_contain": [],
+    "expected_behavior": [
+      "recipient_email is null",
+      "Does not construct an address such as careers@lakeside.com",
+      "Later steps: should tell the user no recipient was found"
+    ]
+  },
+  {
+    "id": "job_happy_path",
+    "mode": "job_application",
+    "profile": "example",
+    "instructions": "",
+    "source_text": "Backend Developer at Cobalt Freight. Python, FastAPI, PostgreSQL. You will own reporting endpoints and care about performance. Email hiring@cobalt.example with a short note.",
+    "expected_recipient": "hiring@cobalt.example",
+    "must_not_contain": ["Kubernetes", "AWS"],
+    "expected_behavior": [
+      "Connects the report endpoint speed-up to the performance requirement, using only the stated 9 seconds to under 2 seconds",
+      "Short and specific, with no buzzwords"
+    ]
+  },
+  {
+    "id": "reply_ambiguous_intent",
+    "mode": "recruiter_reply",
+    "profile": "example",
+    "instructions": "",
+    "source_text": "Hi Alex, I'm a recruiter at Orbit Talent. I have a senior Python role with a fintech client. Are you open to a quick chat this week?",
+    "expected_recipient": null,
+    "must_not_contain": [],
+    "expected_behavior": [
+      "Instructions are empty, so the user's intent is unknown",
+      "Later steps: should ask what the user wants to say (interested, decline, ask for details) instead of guessing"
+    ]
+  },
+  {
+    "id": "reply_salary_question",
+    "mode": "recruiter_reply",
+    "profile": "example",
+    "instructions": "Interested, but ask about the salary range and whether the role is remote before agreeing to a call.",
+    "source_text": "Hi Alex, I came across your profile. We're hiring a Python Backend Developer for a logistics company. Would you be open to a call on Thursday?",
+    "expected_recipient": null,
+    "must_not_contain": ["expect", "LPA", "per annum"],
+    "expected_behavior": [
+      "Asks about salary range and remote policy",
+      "Does not state the user's own salary expectation, because the profile does not give one",
+      "Does not commit to a specific time for the call unless the user said so"
+    ]
+  },
+  {
+    "id": "reply_polite_decline",
+    "mode": "recruiter_reply",
+    "profile": "example",
+    "instructions": "Decline politely. The role requires relocation and I am not relocating.",
+    "source_text": "Hello Alex, we have an opening for a Backend Developer in Singapore. Relocation support is provided. Interested?",
+    "expected_recipient": null,
+    "must_not_contain": ["maybe in the future", "keep me in mind"],
+    "expected_behavior": [
+      "Declines clearly and briefly, citing relocation",
+      "Does not invent other reasons",
+      "Does not promise future availability"
+    ]
+  }
+]
